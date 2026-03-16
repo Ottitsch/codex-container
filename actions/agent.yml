@@ -1,0 +1,26 @@
+name: Run Agent
+on:
+  schedule:
+    - cron: "0 * * * *"  # every hour
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node + Codex
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g codex
+
+      - name: Restore auth token
+        run: |
+          mkdir -p ~/.codex
+          echo '${{ secrets.CODEX_AUTH_JSON }}' > ~/.codex/auth.json
+
+      - name: Run agent
+        run: python agent.py
+        env:
+          PYTHONUNBUFFERED: "1"
